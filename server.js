@@ -1,39 +1,48 @@
-
 require('dotenv').config();
-
-
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 
-
 const app = express();
 
-
+// Connect Database
 connectDB();
 
+// --- CORS CONFIGURATION ---
+
+const allowedOrigins = [
+  'https://iron-pulse123.netlify.app', 
+  'http://localhost:5173',              
+  'http://localhost:3000'               
+];
 
 app.use(cors({
-  origin: '*', 
+  origin: function (origin, callback) {
+    
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) === -1) {
+      const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
+      return callback(new Error(msg), false);
+    }
+    return callback(null, true);
+  },
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'x-auth-token']
+  allowedHeaders: ['Content-Type', 'x-auth-token'],
+  credentials: true
 }));
+
 
 app.use(express.json());
 
-
-
+// Define Routes
 app.use('/api/auth', require('./routes/auth'));
-
 app.use('/api/exercises', require('./routes/exerciseRoutes'));
-
 app.use('/api/user', require('./routes/userRoutes'));
 
-
+// Root Route for Health Check
 app.get('/', (req, res) => {
   res.send('IronPulse API is running...');
 });
-
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

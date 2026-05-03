@@ -3,7 +3,7 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
-// 1. IMPORTANT: You must import the Exercise model to delete user workouts
+
 const Exercise = require('../models/Exercise'); 
 
 // @route   GET api/user/me
